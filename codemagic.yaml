@@ -5,13 +5,13 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       flutter: stable
-      xcode: 16.4
+      xcode: latest
       cocoapods: default
     scripts:
       - name: Initialize git submodules
         script: git submodule update --init --recursive
       - name: Ensure Metal Toolchain is installed
-        script: xcodebuild -downloadComponent MetalToolchain || true
+        script: xcodebuild -downloadComponent MetalToolchain
       - name: Get Flutter packages
         script: flutter pub get
       - name: Install CocoaPods (if Podfile exists)
