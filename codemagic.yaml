@@ -8,8 +8,20 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize git submodules
-        script: git submodule update --init --recursive
+      - name: Initialize git submodules and llama.cpp headers
+        script: |
+          git submodule update --init --recursive
+          if [ ! -f "local_plugins/llama_flutter_android/ios/Classes/llama.h" ]; then
+            EXISTING_LLAMA=$(find . -name "llama.h" -print -quit)
+            if [ -n "$EXISTING_LLAMA" ]; then
+              LLAMA_DIR=$(dirname "$EXISTING_LLAMA")
+              cp -r "$LLAMA_DIR"/* local_plugins/llama_flutter_android/ios/Classes/ || true
+            else
+              git clone --depth 1 https://github.com /tmp/llama.cpp
+              cp /tmp/llama.cpp/include/*.h local_plugins/llama_flutter_android/ios/Classes/
+              cp /tmp/llama.cpp/ggml/include/*.h local_plugins/llama_flutter_android/ios/Classes/
+            fi
+          fi
       - name: Ensure Metal Toolchain is installed
         script: xcodebuild -downloadComponent MetalToolchain
       - name: Get Flutter packages
